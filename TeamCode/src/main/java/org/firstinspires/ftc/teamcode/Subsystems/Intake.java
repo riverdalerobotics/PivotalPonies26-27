@@ -7,13 +7,13 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 
 public class Intake extends SubsystemBase {
-    private final ServoEx flowerLeft, flowerRight;
+//    private final ServoEx flowerLeft, flowerRight;
     private final MotorEx intake;
 
     public Intake(HardwareMap hardwareMap) {
-        flowerLeft = new ServoEx(hardwareMap, "flowerLeft", 300);
-        flowerRight = new ServoEx(hardwareMap, "flowerRight", 300);
-        flowerRight.setInverted(true);
+//        flowerLeft = new ServoEx(hardwareMap, "flowerLeft", 300);
+//        flowerRight = new ServoEx(hardwareMap, "flowerRight", 300);
+//        flowerRight.setInverted(true);
         intake = new MotorEx(hardwareMap, "intake");
     }
 
@@ -21,13 +21,13 @@ public class Intake extends SubsystemBase {
 
     public void spit() { setIntakeSpeed(-1); }
 
-    public void lowerFlowerEmptier() {
-        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_DOWN);
-        flowerRight.set(IntakeConstants.FLOWER_EMPTIER_DOWN);
-    }
-
-    public void raiseFlowerEmptier() {
-        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_UP);
-        flowerRight.set(IntakeConstants.FLOWER_EMPTIER_UP);
-    }
+//    public void lowerFlowerEmptier() {
+//        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_DOWN);
+//        flowerRight.set(IntakeConstants.FLOWER_EMPTIER_DOWN);
+//    }
+//
+//    public void raiseFlowerEmptier() {
+//        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_UP);
+//        flowerRight.set(IntakeConstants.FLOWER_EMPTIER_UP);
+//    }
 }

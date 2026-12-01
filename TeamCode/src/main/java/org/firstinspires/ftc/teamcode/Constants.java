@@ -9,6 +9,15 @@ public class Constants {
 
     public static class TurretConstants {
         public static final double AZIMUTH_GEAR_RATIO = 98.07692/21.15383;
+        public static final double LEFT_P = 0.1;
+        public static final double LEFT_I = 0;
+        public static final double LEFT_D = 0;
+
+        public static final double RIGHT_P = 0.1;
+        public static final double RIGHT_I = 0;
+        public static final double RIGHT_D = 0;
+
+        public static final int TICKS_TO_REVOLUTION = 28;
     }
 
     public static class ChassisConstants {
