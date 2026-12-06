@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.TeleOps;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.button.Button;
@@ -12,6 +14,7 @@ import org.firstinspires.ftc.teamcode.Commands.PointToTarget;
 import org.firstinspires.ftc.teamcode.Commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.Commands.TransferCommand;
 import org.firstinspires.ftc.teamcode.Commands.TurnTurretCommand;
+import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.MatchInfo;
 import org.firstinspires.ftc.teamcode.Subsystems.Chassis;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
@@ -30,6 +33,8 @@ public class BlueTeleop extends CommandOpMode {
     TransferCommand transferCommand;
     GamepadEx driveGamepad;
 
+    TelemetryPacket telemetry;
+
     @Override
     public void initialize() {
         intake = new Intake(hardwareMap);
@@ -39,28 +44,17 @@ public class BlueTeleop extends CommandOpMode {
         turret = new Turret(hardwareMap);
         chassis = new Chassis(hardwareMap);
 
+        telemetry = new TelemetryPacket();
+
         chassis.setDefaultCommand(new DefaultDrive(chassis, gamepad1));
 
         Button intakeTrigger = driveGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER);
-        intakeCommand = new IntakeCommand(intake, gamepad1);
+        intakeCommand = new IntakeCommand(intake, transfer, gamepad1);
         intakeTrigger.whileHeld(intakeCommand);
 
-        Button transferTrigger = driveGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER);
-        transferCommand = new TransferCommand(transfer, gamepad1);
-        transferTrigger.whileHeld(transferCommand);
-
         Button shootTrigger = driveGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
-        shootCommand = new ShootCommand(turret, gamepad1, -5000);
+        shootCommand = new ShootCommand(turret, gamepad1, Constants.TurretConstants.SHOOTER_RPM);
         shootTrigger.whileHeld(shootCommand);
-
-        Button alignTrigger = driveGamepad.getGamepadButton(GamepadKeys.Button.Y);
-        alignTrigger.whileHeld(new PointToTarget(chassis, turret, telemetry));
-
-        Button turretTrigger0 = driveGamepad.getGamepadButton(GamepadKeys.Button.A);
-        turretTrigger0.whileActiveOnce(new TurnTurretCommand(turret, gamepad1, 85));
-
-        Button turretTrigger90 = driveGamepad.getGamepadButton(GamepadKeys.Button.B);
-        turretTrigger90.whileActiveOnce(new TurnTurretCommand(turret, gamepad1, 265));
     }
 
     @Override
@@ -71,13 +65,20 @@ public class BlueTeleop extends CommandOpMode {
     @Override
     public void run() {
         super.run();
-        telemetry.addData("Time", matchInfo.getTimeElapsed());
-        telemetry.addData("Shooter RPM", turret.getShooterRPM());
-        telemetry.addData("Shooter Azimuth", turret.getAzimuthPosition());
-        telemetry.update();
+
+        turret.autoAim(telemetry);
+
+        telemetry.put("Time", matchInfo.getTimeElapsed());
+        telemetry.put("Shooter RPM", turret.getShooterRPM());
+        FtcDashboard.getInstance().sendTelemetryPacket(telemetry);
+
+        if (gamepad1.aWasPressed()) {
+            turret.changeTarget();
+        }
 
         if (gamepad1.xWasPressed()) {
             chassis.reset_gyro();
         }
+
     }
 }

@@ -1,9 +1,8 @@
 package org.firstinspires.ftc.teamcode.Commands;
 
-import com.pedropathing.math.Pose;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.seattlesolvers.solverslib.command.CommandBase;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Subsystems.Chassis;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
@@ -11,9 +10,9 @@ public class PointToTarget extends CommandBase {
 
     Chassis m_chassis;
     Turret m_turret;
-    Telemetry m_telemetry;
+    TelemetryPacket m_telemetry;
 
-    public PointToTarget(Chassis chassis, Turret turret, Telemetry t) {
+    public PointToTarget(Chassis chassis, Turret turret, TelemetryPacket t) {
         m_chassis = chassis;
         m_turret = turret;
         m_telemetry = t;
@@ -42,8 +41,8 @@ public class PointToTarget extends CommandBase {
 
         // This value gets clamped to the limits
         m_turret.setAzimuthPosition(Math.max(lowerLimit, Math.min(goalAngle, upperLimit)));
-        m_telemetry.addData("Turret Goal:", goalAngle);
-        m_telemetry.addData("Robot Orientation:", orientation);
+        m_telemetry.put("Turret Goal:", goalAngle);
+        m_telemetry.put("Robot Orientation:", orientation);
     }
 
     @Override
