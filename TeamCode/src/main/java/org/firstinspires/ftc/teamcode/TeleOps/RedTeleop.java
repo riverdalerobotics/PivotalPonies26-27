@@ -18,7 +18,7 @@ public class RedTeleop extends CommandOpMode {
     @Override
     public void initialize() {
         follower = Constants.create(hardwareMap);
-        chassis = new Chassis(hardwareMap, follower);
+        chassis = new Chassis(hardwareMap);
         chassis.setDefaultCommand(new DefaultDrive(chassis, gamepad1));
     }
 

@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class Chassis extends SubsystemBase {
 
     private final MecanumDrive drive;
-    private final Follower m_follower;
+    //private final Follower m_follower;
     HardwareMap hardwareMap;
     private static IMU imu;
 
@@ -28,13 +28,13 @@ public class Chassis extends SubsystemBase {
         }
     }
 
-    public Chassis(HardwareMap hardwareMap, Follower follower) {
+    public Chassis(HardwareMap hardwareMap/*, Follower follower */) {
         this.hardwareMap = hardwareMap;
-        MotorEx frontLeft = new InvertedMotor(hardwareMap, "frontLeft", Motor.GoBILDA.RPM_312);
+        MotorEx frontLeft = new MotorEx(hardwareMap, "frontLeft", Motor.GoBILDA.RPM_312);
         MotorEx frontRight = new MotorEx(hardwareMap, "frontRight", Motor.GoBILDA.RPM_312);
-        MotorEx backLeft = new InvertedMotor(hardwareMap, "backLeft", Motor.GoBILDA.RPM_312);
+        MotorEx backLeft = new MotorEx(hardwareMap, "backLeft", Motor.GoBILDA.RPM_312);
         MotorEx backRight = new MotorEx(hardwareMap, "backRight", Motor.GoBILDA.RPM_312);
-        
+
         IMU.Parameters myIMUparameters;
 
         myIMUparameters = new IMU.Parameters(
@@ -48,7 +48,7 @@ public class Chassis extends SubsystemBase {
         imu.initialize(myIMUparameters);
 
         drive = new MecanumDrive(frontLeft, frontRight, backLeft, backRight);
-        m_follower = follower;
+        //m_follower = follower;
     }
 
     public void driveRobotCentric(double strafe, double forward, double turn) {
@@ -67,8 +67,8 @@ public class Chassis extends SubsystemBase {
         imu.resetYaw();
     }
 
-    public Pose get_position() {
-        return m_follower.pose();
-    }
+//    public Pose get_position() {
+//        return m_follower.pose();
+//    }
 
 }
