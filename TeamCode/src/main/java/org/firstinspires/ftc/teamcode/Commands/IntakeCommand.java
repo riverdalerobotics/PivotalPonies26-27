@@ -11,13 +11,15 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 public class IntakeCommand extends CommandBase {
 
     Intake intake;
-    Gamepad gamepad;
     Transfer transfer;
+    Turret turret;
+    double power;
 
-    public IntakeCommand(Intake i, Transfer t, Gamepad g) {
+    public IntakeCommand(Intake i, Transfer t, Turret t_2, double p) {
         intake = i;
         transfer = t;
-        gamepad = g;
+        power = p;
+        turret = t_2;
 
         addRequirements(intake);
         addRequirements(transfer);
@@ -25,12 +27,17 @@ public class IntakeCommand extends CommandBase {
 
     @Override
     public void execute() {
-        intake.setIntakeSpeed(-1);
-        transfer.setTransferSpeed(1);
+        if (turret.turretMode.equals("rev") && power == 1.0) {
+            turret.turretMode = "shoot";
+        }
+
+        intake.setIntakeSpeed(-power);
+        transfer.setTransferSpeed(power);
     }
 
     @Override
     public void end(boolean wasInterrupted) {
+        turret.turretMode = "rest";
         intake.setIntakeSpeed(0);
         transfer.setTransferSpeed(0);
     }

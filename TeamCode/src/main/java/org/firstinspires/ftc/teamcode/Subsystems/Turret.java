@@ -10,9 +10,9 @@ import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 
 public class Turret extends SubsystemBase {
     private final ServoEx azimuthLeft, azimuthRight; // Five turn servo
-    private PIDController leftController, rightController;
     private final MotorEx shooterLeft, shooterRight;
     private double currentTarget;
+    public String turretMode = "rest";
 
     public Turret(HardwareMap hardwareMap) {
         azimuthLeft = new ServoEx(hardwareMap, "azimuthLeft", 1800);
@@ -41,7 +41,7 @@ public class Turret extends SubsystemBase {
     }
 
     public double getAzimuthPosition() {
-        return azimuthLeft.get();
+        return azimuthLeft.get() / TurretConstants.AZIMUTH_GEAR_RATIO;
     }
 
     public void shoot(int rpm) {

@@ -7,9 +7,12 @@ public class Constants {
 
     @Config
     public static class IntakeConstants {
-        public static double FLOWER_EMPTIER_DOWN = 0.5;
+        public static double FLOWER_EMPTIER_DOWN = 500.0;
         public static double FLOWER_EMPTIER_UP = 0.0;
         public static double INTAKE_SPEED = 1.0;
+
+        public static double RPM_PER_SECOND = 200;
+        public static double MAX_RPM_INCREASE = 500;
     }
 
     @Config
@@ -31,8 +34,8 @@ public class Constants {
 
         public static int SHOOTER_RPM = -4500;
 
-        public static double FRONT_AIM = 173;
-        public static double BACK_AIM = -9;
+        public static double FRONT_AIM = 264;
+        public static double BACK_AIM = 82;
     }
 
     @Config
