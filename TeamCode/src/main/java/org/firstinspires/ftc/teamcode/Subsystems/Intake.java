@@ -7,11 +7,11 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.teamcode.Constants.IntakeConstants;
 
 public class Intake extends SubsystemBase {
-//    private final ServoEx flowerLeft;
+    private final ServoEx flowerLeft;
     private final MotorEx intake;
 
     public Intake(HardwareMap hardwareMap) {
-//        flowerLeft = new ServoEx(hardwareMap, "flowerLeft", 1800);
+        flowerLeft = new ServoEx(hardwareMap, "flowerLeft", 1800);
         intake = new MotorEx(hardwareMap, "intake");
     }
 
@@ -19,11 +19,15 @@ public class Intake extends SubsystemBase {
 
     public void spit() { setIntakeSpeed(-1); }
 
-//    public void lowerFlowerEmptier() {
-//        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_DOWN);
-//    }
-//
-//    public void raiseFlowerEmptier() {
-//        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_UP);
-//    }
+    public void lowerFlowerEmptier() {
+        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_DOWN);
+    }
+
+    public void raiseFlowerEmptier() {
+        flowerLeft.set(IntakeConstants.FLOWER_EMPTIER_UP);
+    }
+
+    public void changeFlowerManual(int change) {
+        flowerLeft.set(flowerLeft.get() + change);
+    }
 }

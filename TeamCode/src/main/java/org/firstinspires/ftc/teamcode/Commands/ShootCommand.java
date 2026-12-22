@@ -13,12 +13,14 @@ public class ShootCommand extends CommandBase {
     Turret turret;
     Gamepad gamepad;
     long startTime = 0;
-    boolean timerRunning = false;
+    boolean timerRunning = false, rumbled;
     int rpm;
 
     public ShootCommand(Turret t, Gamepad g, int rpm) {
         turret = t;
+        turret.initPID();
         gamepad = g;
+        rumbled = false;
         this.rpm = rpm;
 
         addRequirements(turret);
@@ -26,29 +28,12 @@ public class ShootCommand extends CommandBase {
 
     @Override
     public void execute() {
-        if (turret.turretMode.equals("rest")) {
-            timerRunning = false;
-            turret.turretMode = "rev";
+        turret.shootPID(rpm);
+        if (Math.abs(-turret.getShooterRPM() - rpm) < 30 && !rumbled) {
+            // Give haptic feedback
+            gamepad.rumble(500);
+            rumbled = true;
         }
-        if (turret.turretMode.equals("shoot") && !timerRunning) {
-            timerRunning = true;
-            startTime = System.currentTimeMillis();
-        }
-
-        long final_rpm = rpm;
-
-        if (timerRunning) {
-            double elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000.0;
-            long increase = (long) (elapsedSeconds * Constants.IntakeConstants.RPM_PER_SECOND);
-            increase = Math.min(increase, (long) Constants.IntakeConstants.MAX_RPM_INCREASE);
-            if (rpm < 0) {
-                final_rpm -= increase;
-            } else {
-                final_rpm += increase;
-            }
-        }
-
-        turret.shoot((int) final_rpm);
     }
 
     public void setRpm(int rpm) {
@@ -62,7 +47,7 @@ public class ShootCommand extends CommandBase {
     @Override
     public void end(boolean wasInterrupted) {
         timerRunning = false;
-        turret.shoot(0);
+        turret.shootPID(0);
     }
 
 }

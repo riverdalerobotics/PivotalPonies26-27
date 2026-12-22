@@ -29,8 +29,8 @@ public class Constants {
     });
 
     public static TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
-        c.xPodName.set("parEncoder");
-        c.yPodName.set("perpEncoder");
+        c.xPodName.set("intake");
+        c.yPodName.set("transfer");
         c.imuName.set("imu");
         c.xPodOffset.set(4.509876709543166);
         c.yPodOffset.set(6.300322654420435);
@@ -39,26 +39,12 @@ public class Constants {
         c.xPodDirection.set(Encoder.FORWARD);
         c.yPodDirection.set(Encoder.FORWARD);
         c.imu.set(new RevHubIMU(new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP
+                RevHubOrientationOnRobot.LogoFacingDirection.UP,
+                RevHubOrientationOnRobot.UsbFacingDirection.BACKWARD
         )));
     });
 
-    public static ForesightConfig foresightConfig = new ForesightConfig(c -> {
-        // Tuned default gains for stable heading holding and path tracking
-        c.headingFeedback.set(Controller.proportional(2.0));
-        c.forwardTranslational.set(Controller.proportional(0.8));
-        c.strafeTranslational.set(Controller.proportional(0.8));
-        c.brake.set(Controller.proportionalFeedforward(0.05));
-        c.coast.set(Controller.proportionalFeedforward(0.05));
-        c.linearBrakeCoefficients.set(Matrix.diag(0.5, 0.5));
-        c.quadraticBrakeCoefficients.set(Matrix.diag(0.05, 0.05));
-        c.headingBrakeCoefficients.set(Vector2D.cartesian(0.1, 0.01));
-        c.maxAchievableForwardVelocity.set(50.0);
-        c.maxAchievableStrafeVelocity.set(50.0);
-        c.naturalForwardDeceleration.set(50.0);
-        c.naturalStrafeDeceleration.set(50.0);
-    });
+    public static ForesightConfig foresightConfig = new ForesightConfig(c -> {});
 
     public static Follower create(HardwareMap h) {
         return new Follower(

@@ -2,18 +2,20 @@ package org.firstinspires.ftc.teamcode.Autos;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.Subsystems.Chassis;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
-@Autonomous(name = "Just Drive")
-public class JustDriveAuto extends LinearOpMode {
+@Autonomous(name = "ShootAndLeave")
+public class ShootAndLeaveAuto extends LinearOpMode {
     Chassis chassis;
     Turret turret;
     Intake intake;
     Transfer transfer;
+    VoltageSensor v;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -21,21 +23,28 @@ public class JustDriveAuto extends LinearOpMode {
         turret = new Turret(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
+        v = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
         waitForStart();
 
-        turret.shoot(-4000);
+        turret.shootPID(-3300 + (13.68 - v.getVoltage()) * 150);
+
+        for (int i = 0; i < 6; i++) {
+            transfer.setTransferSpeed(0);
+            waitMs(1500);
+
+            transfer.setTransferSpeed(0.2 + 0.15*i);
+            waitMs(500);
+        }
+
+        turret.shootPID(0);
         waitMs(1500);
 
-        transfer.setTransferSpeed(1);
-        waitMs(7000);
-
-        transfer.setTransferSpeed(0);
-        turret.shoot(0);
-
         chassis.driveRobotCentric(0, 0.3, 0);
-        waitMs(10000);
+        intake.setIntakeSpeed(-1);
+        waitMs(5000);
 
+        intake.setIntakeSpeed(0);
         chassis.driveRobotCentric(0, 0, 0);
     }
 

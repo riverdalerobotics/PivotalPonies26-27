@@ -25,12 +25,12 @@ public class IntakeCommand extends CommandBase {
         addRequirements(transfer);
     }
 
+
     @Override
     public void execute() {
         if (turret.turretMode.equals("rev") && power == 1.0) {
             turret.turretMode = "shoot";
         }
-
         intake.setIntakeSpeed(-power);
         transfer.setTransferSpeed(power);
     }
