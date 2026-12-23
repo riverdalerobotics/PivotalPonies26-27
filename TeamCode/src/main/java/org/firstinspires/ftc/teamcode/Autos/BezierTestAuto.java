@@ -33,20 +33,17 @@ public class BezierTestAuto extends LinearOpMode {
 
         bezierPath.reset();
 
-        while (opModeIsActive() && !bezierPath.isFinished()) {
-            Pose target = bezierPath.getCurrentWaypoint();
-            
-            // Drive along curve at max speed 0.3, with 1.0 inch position tolerance and 3.0 degree heading tolerance
-            boolean reachedWaypoint = tracker.driveToPose(chassis, target, 0.3, 1.0, 3.0);
-
-            if (reachedWaypoint) {
-                bezierPath.advanceWaypoint();
-            }
+        boolean pathFinished = false;
+        while (opModeIsActive() && !pathFinished) {
+            pathFinished = tracker.followPath(chassis, bezierPath, 0.3, 1.0, 3.0);
 
             tracker.addTelemetry(telemetry);
-            telemetry.addData("Target X", target.getX());
-            telemetry.addData("Target Y", target.getY());
-            telemetry.addData("Target Heading", target.getHeading());
+            Pose target = bezierPath.getCurrentWaypoint();
+            if (target != null) {
+                telemetry.addData("Target X", target.getX());
+                telemetry.addData("Target Y", target.getY());
+                telemetry.addData("Target Heading", target.getHeading());
+            }
             telemetry.update();
         }
 

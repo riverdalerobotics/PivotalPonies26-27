@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Pathing.Pose;
 import org.firstinspires.ftc.teamcode.Pathing.PIDController;
+import org.firstinspires.ftc.teamcode.Pathing.Path;
 
 @Config
 public class DeadwheelTracker {
@@ -16,13 +17,17 @@ public class DeadwheelTracker {
     private int lastParallelTicks = 0;
     private int lastPerpTicks = 0;
     
-    private double posX = 0.0; // X position in inches
-    private double posY = 0.0; // Y position in inches
+    private double posX = 0.0; // X position in inches (Strafe)
+    private double posY = 0.0; // Y position in inches (Forward)
     
-    // Configurable constants for ticks per inch and wheel offsets (tunable in FTC Dashboard)
+    private double headingOffset = 0.0;
+
+    // Configurable constants for ticks per inch, wheel offsets, and encoder directions (tunable in FTC Dashboard)
     public static double TICKS_PER_INCH = 505.3;
     public static double PARALLEL_X_OFFSET = 5.306; // inches (Right of center)
     public static double PERP_Y_OFFSET = -3.208;    // inches (Behind center of rotation)
+    public static boolean REVERSE_PARALLEL = false;
+    public static boolean REVERSE_PERP = false;
 
     private double lastHeadingDegrees = 0.0;
 
@@ -32,20 +37,24 @@ public class DeadwheelTracker {
         
         lastParallelTicks = parallelEncoder.getCurrentPosition();
         lastPerpTicks = perpEncoder.getCurrentPosition();
-        lastHeadingDegrees = Chassis.get_yaw();
+        lastHeadingDegrees = getHeading();
+    }
+
+    public double getHeading() {
+        return Chassis.get_yaw() + headingOffset;
     }
 
     public void updatePosition() {
         int currentParallelTicks = parallelEncoder.getCurrentPosition();
         int currentPerpTicks = perpEncoder.getCurrentPosition();
         
-        int deltaParallel = currentParallelTicks - lastParallelTicks;
-        int deltaPerp = currentPerpTicks - lastPerpTicks;
+        int deltaParallel = (currentParallelTicks - lastParallelTicks) * (REVERSE_PARALLEL ? -1 : 1);
+        int deltaPerp = (currentPerpTicks - lastPerpTicks) * (REVERSE_PERP ? -1 : 1);
         
         lastParallelTicks = currentParallelTicks;
         lastPerpTicks = currentPerpTicks;
 
-        double currentHeadingDegrees = Chassis.get_yaw();
+        double currentHeadingDegrees = getHeading();
         double deltaHeadingDegrees = currentHeadingDegrees - lastHeadingDegrees;
         lastHeadingDegrees = currentHeadingDegrees;
         double deltaHeadingRadians = Math.toRadians(deltaHeadingDegrees);
@@ -56,15 +65,11 @@ public class DeadwheelTracker {
         double deltaParallelInches = (deltaParallel * inchesPerTick) - (PARALLEL_X_OFFSET * deltaHeadingRadians);
         double deltaPerpInches = (deltaPerp * inchesPerTick) + (PERP_Y_OFFSET * deltaHeadingRadians);
         
-        // Get robot heading in radians from Chassis IMU
         double headingRadians = Math.toRadians(currentHeadingDegrees);
-        
         double sin = Math.sin(headingRadians);
         double cos = Math.cos(headingRadians);
         
-        // Standard field odometry integration:
-        // - Parallel encoder measures forward/backward (+Y along robot heading)
-        // - Perpendicular encoder measures left/right strafe (+X perpendicular to robot heading)
+        // Original Working Coordinate System: X = Strafe, Y = Forward
         double deltaX = deltaPerpInches * cos - deltaParallelInches * sin;
         double deltaY = deltaPerpInches * sin + deltaParallelInches * cos;
         
@@ -81,23 +86,28 @@ public class DeadwheelTracker {
     }
 
     public void resetPosition() {
-        posX = 0.0;
-        posY = 0.0;
+        setPosition(0.0, 0.0, 0.0);
+    }
+
+    public void setPosition(Pose startPose) {
+        posX = startPose.getX();
+        posY = startPose.getY();
+        headingOffset = startPose.getHeading() - Chassis.get_yaw();
         lastParallelTicks = parallelEncoder.getCurrentPosition();
         lastPerpTicks = perpEncoder.getCurrentPosition();
-        lastHeadingDegrees = Chassis.get_yaw();
+        lastHeadingDegrees = getHeading();
     }
 
     public void setPosition(double startX, double startY) {
-        posX = startX;
-        posY = startY;
-        lastParallelTicks = parallelEncoder.getCurrentPosition();
-        lastPerpTicks = perpEncoder.getCurrentPosition();
-        lastHeadingDegrees = Chassis.get_yaw();
+        setPosition(startX, startY, 0.0);
+    }
+
+    public void setPosition(double startX, double startY, double startHeading) {
+        setPosition(new Pose(startX, startY, startHeading));
     }
 
     public Pose getPose() {
-        return new Pose(posX, posY, Chassis.get_yaw());
+        return new Pose(posX, posY, getHeading());
     }
 
     // Translation PID constants and controller
@@ -120,10 +130,40 @@ public class DeadwheelTracker {
     private double segmentTotalDistance = 0.0;
 
     public boolean driveToPoint(Chassis chassis, double targetX, double targetY, double maxSpeed, double toleranceInches) {
-        return driveToPose(chassis, new Pose(targetX, targetY, Chassis.get_yaw()), maxSpeed, toleranceInches, 360.0);
+        return driveToPose(chassis, new Pose(targetX, targetY, getHeading()), maxSpeed, toleranceInches, 360.0);
+    }
+
+    public boolean followPath(Chassis chassis, Path path, double maxSpeed, double finalTolerance, double finalHeadingTolerance) {
+        if (path.isFinished()) {
+            chassis.driveRobotCentric(0, 0, 0);
+            return true;
+        }
+
+        Pose target = path.getCurrentWaypoint();
+        boolean isLast = path.isLastWaypoint();
+
+        // Intermediate points use a generous look-ahead tolerance (3.0 inches) so the robot glides through them without stopping
+        double tolerance = isLast ? finalTolerance : 3.0;
+        double headingTolerance = isLast ? finalHeadingTolerance : 360.0;
+
+        boolean reached = driveToPoseInternal(chassis, target, maxSpeed, tolerance, headingTolerance, isLast);
+
+        if (reached) {
+            if (!isLast) {
+                path.advanceWaypoint();
+            } else {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public boolean driveToPose(Chassis chassis, Pose targetPose, double maxSpeed, double translationTolerance, double headingToleranceDegrees) {
+        return driveToPoseInternal(chassis, targetPose, maxSpeed, translationTolerance, headingToleranceDegrees, true);
+    }
+
+    private boolean driveToPoseInternal(Chassis chassis, Pose targetPose, double maxSpeed, double translationTolerance, double headingToleranceDegrees, boolean isFinalTarget) {
         updatePosition();
         double dt = loopTimer.seconds();
         loopTimer.reset();
@@ -141,7 +181,7 @@ public class DeadwheelTracker {
             headingPid.reset();
         }
 
-        double currentHeading = Chassis.get_yaw();
+        double currentHeading = getHeading();
         double errorX = targetPose.getX() - posX;
         double errorY = targetPose.getY() - posY;
         double distance = Math.hypot(errorX, errorY);
@@ -177,10 +217,12 @@ public class DeadwheelTracker {
         while (finalHeadingError < -180) finalHeadingError += 360;
         boolean headingReached = Math.abs(finalHeadingError) < headingToleranceDegrees;
 
-        if (positionReached && headingReached) {
-            chassis.driveRobotCentric(0, 0, 0);
-            translationPid.reset();
-            headingPid.reset();
+        if (positionReached && (headingReached || !isFinalTarget)) {
+            if (isFinalTarget) {
+                chassis.driveRobotCentric(0, 0, 0);
+                translationPid.reset();
+                headingPid.reset();
+            }
             return true;
         }
 
@@ -208,6 +250,11 @@ public class DeadwheelTracker {
             // PID calculation for translation speed
             speed = translationPid.calculate(distance, dt);
             speed = Math.max(-maxSpeed, Math.min(maxSpeed, speed));
+
+            // Only slow down on final approach if this is the final target
+            if (isFinalTarget && distance < 4.0 && Math.abs(speed) < 0.15) {
+                speed = Math.copySign(0.15, speed);
+            }
         }
 
         // Heading control via PID
@@ -222,6 +269,6 @@ public class DeadwheelTracker {
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Odometry X (in)", posX);
         telemetry.addData("Odometry Y (in)", posY);
-        telemetry.addData("Heading (deg)", Chassis.get_yaw());
+        telemetry.addData("Heading (deg)", getHeading());
     }
 }

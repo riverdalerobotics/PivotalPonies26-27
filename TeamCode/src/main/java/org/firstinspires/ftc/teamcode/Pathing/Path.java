@@ -39,6 +39,10 @@ public class Path {
         return currentIndex >= waypoints.size();
     }
 
+    public boolean isLastWaypoint() {
+        return currentIndex >= waypoints.size() - 1;
+    }
+
     public void reset() {
         currentIndex = 0;
     }
