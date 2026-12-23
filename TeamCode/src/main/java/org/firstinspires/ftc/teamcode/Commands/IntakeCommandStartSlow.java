@@ -35,10 +35,8 @@ public class IntakeCommandStartSlow extends CommandBase {
             turret.turretMode = "shoot";
         }
         if (System.currentTimeMillis() - startTime < 500) {
-            intake.setIntakeSpeed(Math.min(-power/2, -0.4));
             transfer.setTransferSpeed(Math.max(power/2, 0.4));
         } else {
-            intake.setIntakeSpeed(-power);
             transfer.setTransferSpeed(power);
         }
     }

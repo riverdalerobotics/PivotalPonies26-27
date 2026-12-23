@@ -16,7 +16,6 @@ import org.firstinspires.ftc.teamcode.Commands.ShootCommand;
 import org.firstinspires.ftc.teamcode.Commands.TransferCommand;
 import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.MatchInfo;
-import org.firstinspires.ftc.teamcode.TurretConstants;
 import org.firstinspires.ftc.teamcode.Subsystems.Chassis;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
@@ -47,7 +46,7 @@ public class BlueTeleop extends CommandOpMode {
         matchInfo = new MatchInfo("blue");
         turret = new Turret(hardwareMap);
         chassis = new Chassis(hardwareMap);
-        currentShooterRpm = TurretConstants.SHOOTER_RPM;
+        currentShooterRpm = Constants.TurretConstants.SHOOTER_RPM;
 
         telemetry = new TelemetryPacket();
 
@@ -66,7 +65,7 @@ public class BlueTeleop extends CommandOpMode {
         spitTrigger.whileHeld(spitCommand);
 
         Button shootTrigger = driveGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER);
-        shootCommand = new ShootCommand(turret, gamepad1, TurretConstants.SHOOTER_RPM);
+        shootCommand = new ShootCommand(turret, gamepad1, Constants.TurretConstants.SHOOTER_RPM);
         shootTrigger.whileHeld(shootCommand);
     }
 
@@ -116,31 +115,31 @@ public class BlueTeleop extends CommandOpMode {
 
         // Live PID tuning via Gamepad 2
         if (gamepad2.dpadUpWasPressed()) {
-            TurretConstants.k_P += 0.01;
+            Constants.TurretConstants.k_P += 0.01;
         }
         if (gamepad2.dpadDownWasPressed()) {
-            TurretConstants.k_P = Math.max(0, TurretConstants.k_P - 0.01);
+            Constants.TurretConstants.k_P = Math.max(0, Constants.TurretConstants.k_P - 0.01);
         }
         if (gamepad2.xWasPressed()) {
-            TurretConstants.k_I += 0.0001;
+            Constants.TurretConstants.k_I += 0.0001;
         }
         if (gamepad2.yWasPressed()) {
-            TurretConstants.k_I = Math.max(0, TurretConstants.k_I - 0.0001);
+            Constants.TurretConstants.k_I = Math.max(0, Constants.TurretConstants.k_I - 0.0001);
         }
         if (gamepad2.aWasPressed()) {
-            TurretConstants.k_D += 0.001;
+            Constants.TurretConstants.k_D += 0.001;
         }
         if (gamepad2.bWasPressed()) {
-            TurretConstants.k_D = Math.max(0, TurretConstants.k_D - 0.001);
+            Constants.TurretConstants.k_D = Math.max(0, Constants.TurretConstants.k_D - 0.001);
         }
 
         telemetry.put("Time", matchInfo.getTimeElapsed());
         telemetry.put("Shooter RPM", turret.getShooterRPM());
         telemetry.put("Filtered RPM", turret.getFilteredShooterRPM());
         telemetry.put("Shooter Power", turret.getShooterPower());
-        telemetry.put("PID P", TurretConstants.k_P);
-        telemetry.put("PID I", TurretConstants.k_I);
-        telemetry.put("PID D", TurretConstants.k_D);
+        telemetry.put("PID P", Constants.TurretConstants.k_P);
+        telemetry.put("PID I", Constants.TurretConstants.k_I);
+        telemetry.put("PID D", Constants.TurretConstants.k_D);
         telemetry.put("Target Shooter RPM", Math.abs(currentShooterRpm));
         FtcDashboard.getInstance().sendTelemetryPacket(telemetry);
 

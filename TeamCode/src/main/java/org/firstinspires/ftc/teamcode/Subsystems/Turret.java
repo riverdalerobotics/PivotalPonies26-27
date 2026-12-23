@@ -7,7 +7,7 @@ import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.TurretConstants;
+import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 
 public class Turret extends SubsystemBase {
     private final ServoEx azimuthLeft, azimuthRight; // Five turn servo
@@ -130,12 +130,12 @@ public class Turret extends SubsystemBase {
         double orientation = ((Chassis.get_yaw() % 360) + 360) % 360;
         double goalAngle = currentTarget;
 
-        double lowerLimit = 82, upperLimit = 265;
+        double lowerLimit = 82, upperLimit = 360;
         goalAngle = goalAngle - orientation;
-        while (goalAngle < 0) {
+        while (goalAngle < 40) {
             goalAngle += 360;
         }
-        while (goalAngle > 361) {
+        while (goalAngle > 401) {
             goalAngle -= 360;
         }
 

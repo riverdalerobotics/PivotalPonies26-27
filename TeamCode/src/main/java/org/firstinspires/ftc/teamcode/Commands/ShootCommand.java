@@ -20,10 +20,14 @@ public class ShootCommand extends CommandBase {
         turret = t;
         turret.initPID();
         gamepad = g;
-        rumbled = false;
         this.rpm = rpm;
 
         addRequirements(turret);
+    }
+
+    @Override
+    public void initialize() {
+        rumbled = false;
     }
 
     @Override
